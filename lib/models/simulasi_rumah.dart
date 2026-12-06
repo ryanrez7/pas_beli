@@ -53,3 +53,4 @@ class SimulasiRumah {
     waktuDibuat: DateTime.parse(map['waktu_dibuat'] as String),
   );
 }
+// uang dalam rupiah tampa titik atau desimal, misal 1000000
