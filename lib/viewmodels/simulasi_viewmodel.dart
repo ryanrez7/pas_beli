@@ -1,17 +1,12 @@
 import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/simulasi_rumah.dart';
 import '../data/repositories/simulasi_repository.dart';
 
 // Kondisi tampilan aplikasi
-enum StatusTampilan {
-  awal,
-  loading,
-  sukses,
-  kosong,
-  error,
-}
+enum StatusTampilan { awal, loading, sukses, kosong, error }
 
 class SimulasiViewModel extends ChangeNotifier {
   final SimulasiRepository repository;
@@ -89,9 +84,7 @@ class SimulasiViewModel extends ChangeNotifier {
 
     final faktor = pow(1 + bungaBulanan, jumlahBulan);
 
-    return pokokPinjaman *
-        (bungaBulanan * faktor) /
-        (faktor - 1);
+    return pokokPinjaman * (bungaBulanan * faktor) / (faktor - 1);
   }
 
   // Validasi input simulasi
