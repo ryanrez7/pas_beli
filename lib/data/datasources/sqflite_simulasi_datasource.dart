@@ -1,5 +1,6 @@
 import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
+
+import 'package:sqflite/sqflite.dart' as sqflite;
 
 import 'simulasi_datasource.dart';
 
@@ -7,13 +8,13 @@ class SqfliteSimulasiDatasource implements SimulasiDatasource {
   static const String _namaDb = 'pas_beli.db';
   static const String _tabel = 'simulasi_rumah';
 
-  Database? _db;
+  sqflite.Database? _db;
 
-  Future<Database> get _database async {
+  Future<sqflite.Database> get _database async {
     final sudahAda = _db;
     if (sudahAda != null) return sudahAda;
-    final lokasi = join(await getDatabasesPath(), _namaDb);
-    final baru = await openDatabase(
+    final lokasi = join(await sqflite.getDatabasesPath(), _namaDb);
+    final baru = await sqflite.openDatabase(
       lokasi,
       version: 1,
       onCreate: (db, versi) async {
