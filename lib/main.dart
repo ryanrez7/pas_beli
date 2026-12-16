@@ -1,50 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:sqflite/sqflite.dart';
 
-import 'data/repositories/fake_simulasi_repository.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart'
+    show databaseFactoryFfi, sqfliteFfiInit;
+
+import 'data/datasources/sqflite_simulasi_datasource.dart';
+import 'data/repositories/simulasi_repository_impl.dart';
 import 'viewmodels/simulasi_viewmodel.dart';
+import 'views/simulasi_scope.dart';
+import 'views/screens/home_view.dart';
 
-void main() {
-  final simulasiViewModel = SimulasiViewModel(
-    repository: FakeSimulasiRepository(),
-  )..ambilSemuaSimulasi();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(SimulasiScope(viewModel: simulasiViewModel, child: const MyApp()));
-}
-
-class SimulasiScope extends InheritedNotifier<SimulasiViewModel> {
-  const SimulasiScope({
-    required SimulasiViewModel viewModel,
-    required Widget child,
-    Key? key,
-  }) : super(notifier: viewModel, child: child, key: key);
-
-  static SimulasiViewModel? of(BuildContext context) {
-    return context
-        .dependOnInheritedWidgetOfExactType<SimulasiScope>()
-        ?.notifier;
+  // Inisialisasi SQLite khusus Windows dan Linux.
+  if (defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.linux) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
   }
+
+  final simulasiViewModel = SimulasiViewModel(
+    repository: SimulasiRepositoryImpl(SqfliteSimulasiDatasource()),
+  );
+
+  runApp(MyApp(viewModel: simulasiViewModel));
+
+  // Memuat data setelah aplikasi dijalankan.
+  await simulasiViewModel.ambilSemuaSimulasi();
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final SimulasiViewModel viewModel;
+
+  const MyApp({super.key, required this.viewModel});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Mampu Beli',
+      title: 'Mampu Beli Rumah',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF176B4D)),
+        scaffoldBackgroundColor: const Color(0xFFF5F7F6),
       ),
-      home: const Scaffold(
-        body: Center(
-          child: Text(
-            'Mampu Beli\nHalaman utama sedang dikembangkan.',
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ),
+
+      // Scope diletakkan langsung pada halaman utama.
+      home: SimulasiScope(viewModel: viewModel, child: const HomeView()),
     );
   }
 }
